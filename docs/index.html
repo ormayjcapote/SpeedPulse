@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeedPulse — 100% Free Native macOS Internet Speed Test</title>
+  <meta name="description" content="100% free, open-source native SwiftUI macOS internet speed test app. Real-time Download, Upload, Ping & Jitter, English & Spanish, Light & Dark mode." />
+  <meta property="og:title" content="SpeedPulse — 100% Free Native macOS Internet Speed Test" />
+  <meta property="og:description" content="Lightweight native SwiftUI internet speed test app for macOS 13+. Bilingual (EN/ES), Light & Dark mode, local history + CSV export, zero ads." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/icon-512.png" />
+  <link rel="icon" type="image/png" href="assets/favicon-64.png" />
+  <link rel="apple-touch-icon" href="assets/icon-512.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="assets/icon-512.png" alt="SpeedPulse macOS App Icon" />
+        <span>SpeedPulse</span>
+        <span class="badge-free" data-i18n="freeBadge">100% FREE</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#install" data-i18n="navInstall">Download</a>
+        <a href="#support" data-i18n="navSupport">Support</a>
+        <a href="https://github.com/ormayjcapote/SpeedPulse" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="pill-group" role="group" aria-label="Language">
+          <button class="pill-btn lang-btn" data-lang="en" type="button">EN</button>
+          <button class="pill-btn lang-btn" data-lang="es" type="button">ES</button>
+        </div>
+
+        <div class="pill-group" role="group" aria-label="Theme">
+          <button class="pill-btn theme-btn" data-theme-mode="system" type="button" title="System">◐</button>
+          <button class="pill-btn theme-btn" data-theme-mode="light" type="button" title="Light">☀</button>
+          <button class="pill-btn theme-btn" data-theme-mode="dark" type="button" title="Dark">☾</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span>⚡</span>
+            <span data-i18n="heroKicker">Native Swift + SwiftUI • macOS 13+ • MIT Open Source</span>
+          </div>
+
+          <h1>
+            <span data-i18n="heroTitlePrefix">Test your internet speed</span><br />
+            <span class="gradient-text" data-i18n="heroTitleHighlight">the native Mac way.</span>
+          </h1>
+
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            SpeedPulse is a 100% free, open-source macOS application for real-time Download, Upload, Ping, and Jitter measurements — zero ads, zero tracking, in English and Spanish, with Light & Dark themes.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/ormayjcapote/SpeedPulse/releases/download/v1.0.0/SpeedPulse-1.0.0-macOS.dmg">
+              <span>⬇</span>
+              <span data-i18n="ctaDownload">Download for macOS (.dmg)</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/ormayjcapote/SpeedPulse" target="_blank" rel="noopener">
+              <span data-i18n="ctaGitHub">View on GitHub</span>
+            </a>
+            <a class="btn btn-paypal" data-paypal-link href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD" target="_blank" rel="noopener">
+              <span>♥</span>
+              <span data-i18n="ctaDonate">Donate with PayPal</span>
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span data-i18n="heroMetaVersion">Version 1.0.0</span>
+            <span>•</span>
+            <span data-i18n="heroMetaSize">1.8 MB .dmg</span>
+            <span>•</span>
+            <span data-i18n="heroMetaReq">macOS 13 Ventura or newer</span>
+            <span>•</span>
+            <span data-i18n="heroMetaLicense">MIT License</span>
+          </div>
+        </div>
+
+        <!-- Interactive macOS App Mockup -->
+        <div class="mac-window" aria-label="Interactive SpeedPulse macOS Preview">
+          <div class="mac-titlebar">
+            <div class="traffic-lights" aria-hidden="true">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="window-title">
+              <img src="assets/icon-512.png" alt="" />
+              <span>SpeedPulse</span>
+              <span class="badge-free" data-i18n="freeBadge">100% FREE</span>
+            </div>
+            <div class="window-status-pill" data-i18n="previewOnline">Wi-Fi Connected</div>
+          </div>
+
+          <div class="mac-body">
+            <!-- Left Gauge Column -->
+            <div class="gauge-panel">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 280 220" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="downloadGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#2563eb" />
+                      <stop offset="100%" stop-color="#22d3ee" />
+                    </linearGradient>
+                    <linearGradient id="uploadGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#c026d3" />
+                      <stop offset="100%" stop-color="#a78bfa" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 250-degree arc path (center 140,126 radius 106) -->
+                  <path
+                    d="M 53.2 186.8 A 106 106 0 1 1 226.8 186.8"
+                    fill="none"
+                    stroke="var(--gauge-track)"
+                    stroke-width="15"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    id="gauge-active-arc"
+                    d="M 53.2 186.8 A 106 106 0 1 1 226.8 186.8"
+                    fill="none"
+                    stroke="url(#downloadGrad)"
+                    stroke-width="15"
+                    stroke-linecap="round"
+                    stroke-dasharray="480"
+                    stroke-dashoffset="115"
+                    style="transition: stroke-dashoffset 0.14s ease-out;"
+                  />
+                </svg>
+
+                <div class="gauge-readout">
+                  <div class="gauge-phase-badge" id="sim-phase" data-i18n="previewPhaseDone">COMPLETED</div>
+                  <div class="gauge-number" id="sim-speed">476</div>
+                  <div class="gauge-unit">Mbps</div>
+                </div>
+              </div>
+
+              <div class="sparkline-box">
+                <div class="sparkline-header">
+                  <span data-i18n="previewGraphTitle">Real-Time Throughput</span>
+                  <div class="sparkline-legend">
+                    <span class="legend-dot down" data-i18n="metricDownload">Download</span>
+                    <span class="legend-dot up" data-i18n="metricUpload">Upload</span>
+                  </div>
+                </div>
+                <canvas id="sparkline-canvas" class="sparkline-canvas"></canvas>
+              </div>
+
+              <button id="sim-run-btn" class="btn btn-primary btn-small" type="button" data-i18n="previewRunBtn">
+                Run Live Preview
+              </button>
+            </div>
+
+            <!-- Right Metrics Column -->
+            <div class="metrics-panel">
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <div class="metric-label">↓ <span data-i18n="metricDownload">Download</span></div>
+                  <div class="metric-val down" id="m-down">476<span>Mbps</span></div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">↑ <span data-i18n="metricUpload">Upload</span></div>
+                  <div class="metric-val up" id="m-up">234<span>Mbps</span></div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">● <span data-i18n="metricPing">Ping</span></div>
+                  <div class="metric-val ping" id="m-ping">11.4<span>ms</span></div>
+                </div>
+                <div class="metric-card">
+                  <div class="metric-label">≈ <span data-i18n="metricJitter">Jitter</span></div>
+                  <div class="metric-val jitter" id="m-jitter">1.6<span>ms</span></div>
+                </div>
+              </div>
+
+              <div class="conn-card">
+                <div class="conn-row">
+                  <span data-i18n="connIsp">Provider (ISP)</span>
+                  <strong>Fiber Gigabit ISP</strong>
+                </div>
+                <div class="conn-row">
+                  <span data-i18n="connServer">Test Server</span>
+                  <strong>Cloudflare Edge</strong>
+                </div>
+                <div class="conn-row">
+                  <span data-i18n="connInterface">Interface</span>
+                  <strong>Wi-Fi / Ethernet</strong>
+                </div>
+              </div>
+
+              <div class="capabilities-grid">
+                <div class="cap-pill">
+                  <span data-i18n="cap4k">4K Streaming</span>
+                  <span class="cap-tag" data-i18n="capExcellent">Excellent</span>
+                </div>
+                <div class="cap-pill">
+                  <span data-i18n="capCalls">HD Video Calls</span>
+                  <span class="cap-tag" data-i18n="capExcellent">Excellent</span>
+                </div>
+                <div class="cap-pill">
+                  <span data-i18n="capGaming">Online Gaming</span>
+                  <span class="cap-tag" data-i18n="capExcellent">Excellent</span>
+                </div>
+                <div class="cap-pill">
+                  <span data-i18n="capFiles">Fast Downloads</span>
+                  <span class="cap-tag" data-i18n="capExcellent">Excellent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mac-footer">
+            <span data-i18n="previewFooterText">100% Free & Native for macOS • No ads, no tracking</span>
+            <a class="btn btn-paypal btn-small" data-paypal-link href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD" target="_blank" rel="noopener">
+              <span>♥</span>
+              <span data-i18n="ctaDonate">Donate with PayPal</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="featuresTitle">Built purely for macOS</h2>
+          <p data-i18n="featuresSubtitle">Fast, lightweight, and transparent — designed to feel right at home on your Mac.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3 data-i18n="f1Title">Pure Swift & SwiftUI</h3>
+            <p data-i18n="f1Desc">No Electron bloat, no browser tabs, no background agents. Compiles to a crisp native macOS binary packaged in a 1.8 MB .dmg installer.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📡</div>
+            <h3 data-i18n="f2Title">Multi-Stream Speed Engine</h3>
+            <p data-i18n="f2Desc">Measures persistent HTTP/2 Ping & Jitter, parallel multi-stream Download & Upload speeds, with instant Mbps / MB/s switching.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <h3 data-i18n="f3Title">Connection Diagnostics</h3>
+            <p data-i18n="f3Desc">Automatically detects your ISP, nearest Cloudflare edge server, Wi-Fi/Ethernet interface, masked Public IP, and 4K/Gaming ratings.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3 data-i18n="f4Title">Local History & CSV Export</h3>
+            <p data-i18n="f4Desc">Every speed test is saved privately on your Mac with best/average stats and one-click CSV export — zero cloud accounts required.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🗣️</div>
+            <h3 data-i18n="f5Title">English & Español Built-In</h3>
+            <p data-i18n="f5Desc">Switch the entire app between English and Spanish instantly with one click. Automatically detects your Mac's system language.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🌗</div>
+            <h3 data-i18n="f6Title">Light, Dark & System Themes</h3>
+            <p data-i18n="f6Desc">Crafted adaptive surfaces for macOS Light Mode, Dark Mode, or automatic System sync — applied smoothly across windows and controls.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Installation -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 data-i18n="installTitle">Install in seconds</h2>
+          <p data-i18n="installSubtitle">Download the ready-to-use .dmg installer or compile straight from open source.</p>
+        </div>
+
+        <div class="install-card">
+          <div class="steps-grid">
+            <div class="step-box">
+              <div class="step-num">1</div>
+              <h3 data-i18n="step1Title">Download SpeedPulse.dmg</h3>
+              <p data-i18n="step1Desc">Grab the latest verified 1.8 MB .dmg installer directly from GitHub Releases.</p>
+            </div>
+            <div class="step-box">
+              <div class="step-num">2</div>
+              <h3 data-i18n="step2Title">Drag to Applications</h3>
+              <p data-i18n="step2Desc">Open the disk image and drag SpeedPulse.app into your Applications folder.</p>
+            </div>
+            <div class="step-box">
+              <div class="step-num">3</div>
+              <h3 data-i18n="step3Title">Launch & Measure</h3>
+              <p data-i18n="step3Desc">Because the .dmg is ad-hoc signed, right-click SpeedPulse.app → Open on first launch (or build from source on Intel / Apple Silicon).</p>
+            </div>
+          </div>
+
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary);" data-i18n="labelSha">
+            SHA-256 Verification (SpeedPulse-1.0.0-macOS.dmg)
+          </div>
+          <div class="code-strip">
+            <code>3dda01bcbc503bcc1688f616f176a91254e4c8dff310dc0c20b81707bc781491</code>
+            <button class="copy-btn" type="button" data-copy-text="3dda01bcbc503bcc1688f616f176a91254e4c8dff310dc0c20b81707bc781491" data-i18n="copyBtn">Copy</button>
+          </div>
+
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-top: 16px;" data-i18n="labelSource">
+            Build from Source (Intel & Apple Silicon)
+          </div>
+          <div class="code-strip">
+            <code>git clone https://github.com/ormayjcapote/SpeedPulse.git &amp;&amp; cd SpeedPulse &amp;&amp; ./Scripts/build_app.sh</code>
+            <button class="copy-btn" type="button" data-copy-text="git clone https://github.com/ormayjcapote/SpeedPulse.git && cd SpeedPulse && ./Scripts/build_app.sh" data-i18n="copyBtn">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support / PayPal Donation -->
+    <section id="support" class="section">
+      <div class="container">
+        <div class="donate-card">
+          <div class="donate-heart" aria-hidden="true">♥</div>
+          <h2 data-i18n="donateTitle">100% Free Forever — Support Development</h2>
+          <p data-i18n="donateDesc">
+            SpeedPulse has no ads, no subscriptions, and no locked features. If this app helps you, you can support ongoing development with a voluntary PayPal donation.
+          </p>
+
+          <div class="paypal-email-box">
+            <span>PayPal:</span>
+            <span>ormayjcapote@gmail.com</span>
+            <button class="copy-btn" type="button" data-copy-text="ormayjcapote@gmail.com" data-i18n="copyBtn">Copy</button>
+          </div>
+
+          <div>
+            <a class="btn btn-paypal" data-paypal-link href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD" target="_blank" rel="noopener">
+              <span>♥</span>
+              <span data-i18n="donateCta">Open PayPal Donation Page</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div data-i18n="footerCopy">SpeedPulse • Open Source under MIT License • Made for macOS</div>
+      <div class="footer-links">
+        <a href="https://github.com/ormayjcapote/SpeedPulse" target="_blank" rel="noopener" data-i18n="footerRepo">GitHub Repository</a>
+        <a href="https://github.com/ormayjcapote/SpeedPulse/releases" target="_blank" rel="noopener" data-i18n="footerReleases">Releases</a>
+        <a data-paypal-link href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&currency_code=USD" target="_blank" rel="noopener" data-i18n="footerDonate">PayPal Donate</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

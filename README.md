@@ -4,6 +4,7 @@
 
 **Aplicación nativa 100% gratuita para macOS para medir la velocidad de tu internet** — Español e Inglés • Tema Claro y Oscuro
 
+[![Website](https://img.shields.io/badge/Official%20Website-SpeedPulse-0284c7?logo=safari&logoColor=white)](https://ormayjcapote.github.io/SpeedPulse/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B-black?logo=apple)](https://www.apple.com/macos/)
 [![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&item_name=Support+SpeedPulse+-+Free+Mac+Internet+Speed+Test&currency_code=USD)
