@@ -11,6 +11,14 @@
 
 ---
 
+## Screenshots / Capturas de Pantalla
+
+| Dark Mode (English) | Light Mode (Español) |
+| :---: | :---: |
+| ![SpeedPulse Dark Mode](docs/assets/screenshot-dark-en.png) | ![SpeedPulse Light Mode](docs/assets/screenshot-light-es.png) |
+
+---
+
 ## Features / Características
 
 - **Native Swift + SwiftUI Performance / Rendimiento Nativo:** Lightweight macOS app (no Electron, no ads, no tracking, no subscriptions).

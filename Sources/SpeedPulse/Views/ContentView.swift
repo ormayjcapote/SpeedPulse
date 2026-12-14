@@ -122,7 +122,7 @@ struct ContentView: View {
 
             // Center Segmented Tabs
             HStack(spacing: 3) {
-                tabButton(tab: .speedTest, icon: "gauge.with.dots.needle.67percent", title: strings.tabSpeedTest)
+                tabButton(tab: .speedTest, icon: "gauge", title: strings.tabSpeedTest)
                 tabButton(
                     tab: .history,
                     icon: "clock.arrow.circlepath",
