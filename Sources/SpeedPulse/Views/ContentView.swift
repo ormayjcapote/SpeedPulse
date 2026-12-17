@@ -74,21 +74,28 @@ struct ContentView: View {
         HStack(spacing: 14) {
             // Brand emblem + FREE badge
             HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [palette.downloadSecondary, palette.downloadAccent],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+                if let appIcon = NSApp.applicationIconImage {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 38, height: 38)
+                } else {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [palette.downloadSecondary, palette.downloadAccent],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
                             )
-                        )
-                        .frame(width: 34, height: 34)
-                        .shadow(color: palette.downloadAccent.opacity(0.3), radius: 6, x: 0, y: 3)
+                            .frame(width: 34, height: 34)
+                            .shadow(color: palette.downloadAccent.opacity(0.3), radius: 6, x: 0, y: 3)
 
-                    Image(systemName: "speedometer")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundColor(.white)
+                        Image(systemName: "speedometer")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundColor(.white)
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 2) {

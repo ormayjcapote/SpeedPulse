@@ -1,9 +1,10 @@
 #!/usr/bin/env swift
 import AppKit
 import CoreGraphics
+import SwiftUI
 
 guard CommandLine.arguments.count >= 2 else {
-    fputs("Usage: generate_icon.swift <output_iconset_dir>\n", stderr)
+    fputs("Usage: generate_icon.swift <output_iconset_dir> [source_image_path]\n", stderr)
     exit(1)
 }
 
@@ -11,133 +12,131 @@ let outputDir = CommandLine.arguments[1]
 let fm = FileManager.default
 try? fm.createDirectory(atPath: outputDir, withIntermediateDirectories: true)
 
-func renderIcon(size: Int) -> Data? {
+let scriptURL = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL
+let projectRoot = scriptURL.deletingLastPathComponent().deletingLastPathComponent()
+let defaultSourcePath = projectRoot.appendingPathComponent("Assets/AppIcon-Source.jpg").path
+let sourcePath = CommandLine.arguments.count >= 3 ? CommandLine.arguments[2] : defaultSourcePath
+
+guard let sourceNSImage = NSImage(contentsOfFile: sourcePath),
+      let sourceCGImage = sourceNSImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+    fputs("Error: Could not load source icon artwork at \(sourcePath)\n", stderr)
+    exit(1)
+}
+
+/// Builds Apple's exact native macOS continuous squircle path inside `rect`.
+func appleSquirclePath(in rect: CGRect) -> CGPath {
+    let cornerRadius = rect.width * 0.2237
+    return RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        .path(in: rect)
+        .cgPath
+}
+
+func renderMaster1024() -> CGImage? {
+    let size = 1024
     let s = CGFloat(size)
-    guard let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: size,
-        pixelsHigh: size,
-        bitsPerSample: 8,
-        samplesPerPixel: 4,
-        hasAlpha: true,
-        isPlanar: false,
-        colorSpaceName: .deviceRGB,
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+
+    guard let ctx = CGContext(
+        data: nil,
+        width: size,
+        height: size,
+        bitsPerComponent: 8,
         bytesPerRow: 0,
-        bitsPerPixel: 0
+        space: colorSpace,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     ) else { return nil }
 
-    NSGraphicsContext.saveGraphicsState()
-    guard let nsCtx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
-    NSGraphicsContext.current = nsCtx
-    let ctx = nsCtx.cgContext
+    ctx.interpolationQuality = .high
+    ctx.setShouldAntialias(true)
+    ctx.setAllowsAntialiasing(true)
 
-    let rect = CGRect(x: 0, y: 0, width: s, height: s)
-    let inset = s * 0.08
-    let iconRect = rect.insetBy(dx: inset, dy: inset)
-    let cornerRadius = iconRect.width * 0.225
+    // Official Apple macOS HIG Icon Grid: 824x824 squircle inside 1024x1024 canvas
+    let iconSize: CGFloat = 824.0
+    let origin = (s - iconSize) / 2.0
+    let iconRect = CGRect(x: origin, y: origin, width: iconSize, height: iconSize)
+    let squircle = appleSquirclePath(in: iconRect)
 
-    // Background macOS squircle path
-    let bgPath = CGPath(roundedRect: iconRect, cornerWidth: cornerRadius, cornerHeight: cornerRadius, transform: nil)
+    // 1. Soft ambient Dock drop shadow
     ctx.saveGState()
-    ctx.addPath(bgPath)
+    ctx.setShadow(offset: CGSize(width: 0, height: -18), blur: 34, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.36))
+    ctx.addPath(squircle)
+    ctx.setFillColor(CGColor(red: 0.04, green: 0.12, blue: 0.24, alpha: 1.0))
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    // 2. Tight contact shadow
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: -5), blur: 10, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.22))
+    ctx.addPath(squircle)
+    ctx.setFillColor(CGColor(red: 0.04, green: 0.12, blue: 0.24, alpha: 1.0))
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    // 3. Clipped full-bleed artwork inside the Apple continuous squircle
+    ctx.saveGState()
+    ctx.addPath(squircle)
     ctx.clip()
 
-    // Deep slate-blue to vibrant ocean gradient
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let bgColors = [
-        CGColor(red: 0.05, green: 0.11, blue: 0.23, alpha: 1.0),
-        CGColor(red: 0.04, green: 0.23, blue: 0.44, alpha: 1.0),
-        CGColor(red: 0.03, green: 0.40, blue: 0.64, alpha: 1.0)
+    // Slight 3% zoom to ensure zero edge artifacts and generous dial presence
+    let drawRect = iconRect.insetBy(dx: -12, dy: -12)
+    ctx.draw(sourceCGImage, in: drawRect)
+
+    // Subtle Apple top-down glass sheen across top edge
+    let sheenColors = [
+        CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.14),
+        CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.0)
     ] as CFArray
-    if let bgGradient = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0.0, 0.55, 1.0]) {
+    if let sheen = CGGradient(colorsSpace: colorSpace, colors: sheenColors, locations: [0.0, 1.0]) {
         ctx.drawLinearGradient(
-            bgGradient,
-            start: CGPoint(x: iconRect.minX, y: iconRect.maxY),
-            end: CGPoint(x: iconRect.maxX, y: iconRect.minY),
+            sheen,
+            start: CGPoint(x: iconRect.midX, y: iconRect.maxY),
+            end: CGPoint(x: iconRect.midX, y: iconRect.maxY - iconSize * 0.28),
             options: []
         )
     }
 
-    // Ambient radial glow in center
-    let glowColors = [
-        CGColor(red: 0.14, green: 0.82, blue: 0.99, alpha: 0.28),
-        CGColor(red: 0.14, green: 0.82, blue: 0.99, alpha: 0.0)
-    ] as CFArray
-    if let glow = CGGradient(colorsSpace: colorSpace, colors: glowColors, locations: [0.0, 1.0]) {
-        let glowCenter = CGPoint(x: s * 0.5, y: s * 0.48)
-        ctx.drawRadialGradient(glow, startCenter: glowCenter, startRadius: 0, endCenter: glowCenter, endRadius: s * 0.36, options: [])
-    }
-
-    // Subtle inner top highlight border
-    ctx.addPath(bgPath)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.18))
-    ctx.setLineWidth(max(1.0, s * 0.012))
+    // Crisp 1.5px inner specular rim highlight
+    ctx.addPath(squircle)
+    ctx.setStrokeColor(CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.24))
+    ctx.setLineWidth(3.0)
     ctx.strokePath()
+    ctx.restoreGState()
 
-    // Gauge geometry (CoreGraphics y-up coordinate system)
-    let center = CGPoint(x: s * 0.5, y: s * 0.46)
-    let radius = s * 0.27
-    let trackWidth = s * 0.062
-
-    // Angles in CG (radians, counter-clockwise from 0 = right)
-    // Start at bottom-left (215 deg) clockwise to bottom-right (-35 deg)
-    let startRad = CGFloat(215.0 * .pi / 180.0)
-    let endRad = CGFloat(-35.0 * .pi / 180.0)
-    let activeEndRad = CGFloat(32.0 * .pi / 180.0) // ~73% full
-
-    // Track arc
-    ctx.setLineCap(.round)
-    ctx.setLineWidth(trackWidth)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.16))
-    ctx.addArc(center: center, radius: radius, startAngle: startRad, endAngle: endRad, clockwise: true)
-    ctx.strokePath()
-
-    // Active neon cyan arc
+    // Subtle outer hairline definition for light backgrounds
     ctx.saveGState()
-    ctx.setShadow(offset: .zero, blur: s * 0.035, color: CGColor(red: 0.16, green: 0.86, blue: 1.0, alpha: 0.7))
-    ctx.setLineWidth(trackWidth)
-    ctx.setStrokeColor(CGColor(red: 0.20, green: 0.86, blue: 1.0, alpha: 1.0))
-    ctx.addArc(center: center, radius: radius, startAngle: startRad, endAngle: activeEndRad, clockwise: true)
+    ctx.addPath(squircle)
+    ctx.setStrokeColor(CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 0.12))
+    ctx.setLineWidth(1.0)
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Needle pointing to activeEndRad
-    let needleLen = radius * 0.78
-    let needleTip = CGPoint(
-        x: center.x + cos(activeEndRad) * needleLen,
-        y: center.y + sin(activeEndRad) * needleLen
-    )
-    ctx.setLineCap(.round)
-    ctx.setLineWidth(s * 0.038)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.96))
-    ctx.move(to: center)
-    ctx.addLine(to: needleTip)
-    ctx.strokePath()
+    return ctx.makeImage()
+}
 
-    // Center hub
-    let hubRadius = s * 0.052
-    let hubRect = CGRect(x: center.x - hubRadius, y: center.y - hubRadius, width: hubRadius * 2, height: hubRadius * 2)
-    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-    ctx.fillEllipse(in: hubRect)
+func resizedPNGData(from master: CGImage, pixelSize: Int) -> Data? {
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    guard let ctx = CGContext(
+        data: nil,
+        width: pixelSize,
+        height: pixelSize,
+        bitsPerComponent: 8,
+        bytesPerRow: 0,
+        space: colorSpace,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ) else { return nil }
 
-    let innerHubR = s * 0.022
-    let innerHubRect = CGRect(x: center.x - innerHubR, y: center.y - innerHubR, width: innerHubR * 2, height: innerHubR * 2)
-    ctx.setFillColor(CGColor(red: 0.05, green: 0.35, blue: 0.65, alpha: 1))
-    ctx.fillEllipse(in: innerHubRect)
+    ctx.interpolationQuality = .high
+    ctx.setShouldAntialias(true)
+    ctx.draw(master, in: CGRect(x: 0, y: 0, width: pixelSize, height: pixelSize))
 
-    // Bottom pulse accent pill
-    let pillW = s * 0.24
-    let pillH = s * 0.038
-    let pillRect = CGRect(x: center.x - pillW / 2, y: s * 0.21, width: pillW, height: pillH)
-    let pillPath = CGPath(roundedRect: pillRect, cornerWidth: pillH / 2, cornerHeight: pillH / 2, transform: nil)
-    ctx.addPath(pillPath)
-    ctx.setFillColor(CGColor(red: 0.22, green: 0.90, blue: 0.66, alpha: 0.95))
-    ctx.fillPath()
-
-    ctx.restoreGState()
-    NSGraphicsContext.restoreGraphicsState()
-
+    guard let scaled = ctx.makeImage() else { return nil }
+    let rep = NSBitmapImageRep(cgImage: scaled)
     return rep.representation(using: .png, properties: [:])
+}
+
+guard let master = renderMaster1024() else {
+    fputs("Error: Failed to render master 1024px icon\n", stderr)
+    exit(1)
 }
 
 let specs: [(String, Int)] = [
@@ -154,9 +153,10 @@ let specs: [(String, Int)] = [
 ]
 
 for (filename, px) in specs {
-    if let data = renderIcon(size: px) {
+    if let data = resizedPNGData(from: master, pixelSize: px) {
         let dest = (outputDir as NSString).appendingPathComponent(filename)
         try? data.write(to: URL(fileURLWithPath: dest))
     }
 }
-print("Generated iconset at \(outputDir)")
+
+print("Generated Apple-style macOS iconset at \(outputDir)")
